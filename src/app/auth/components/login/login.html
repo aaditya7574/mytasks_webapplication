@@ -1,0 +1,106 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-form-section">
+      <div class="form-container">
+        <div class="brand-logo">
+          <svg lucideCheckCheck [size]="24"></svg>
+        </div>
+
+        <div class="auth-header">
+          <h2>Welcome home</h2>
+          <p>Please enter your details.</p>
+        </div>
+
+        <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <div class="input-group-wrap">
+            <div class="input-box">
+              <input type="email" formControlName="email" placeholder="Email" />
+              <span class="input-icon">
+                <svg lucideMail [size]="17"></svg>
+              </span>
+            </div>
+            @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
+              <p class="field-error">
+                @if (loginForm.get('email')?.errors?.['required']) {
+                  Email is required.
+                } @else {
+                  Please enter a valid email address.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="input-group-wrap">
+            <div class="input-box">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Password"
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                @if (showPassword()) {
+                  <svg lucideEyeOff [size]="17"></svg>
+                } @else {
+                  <svg lucideEye [size]="17"></svg>
+                }
+              </button>
+            </div>
+            @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+              <p class="field-error">
+                @if (loginForm.get('password')?.errors?.['required']) {
+                  Password is required.
+                } @else {
+                  Password must be at least 6 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Logging in...' : 'Login' }}
+          </button>
+        </form>
+
+        <p class="switch-link">
+          Don't have an account? <a [routerLink]="['/auth/signup']">Sign up</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-banner">
+      <div class="banner-content">
+        <span class="banner-tag">MY TASKS</span>
+        <h3>Plan better. Finish faster.</h3>
+        <p>Keep track of your daily tasks, deadlines, and goals in one simple workspace.</p>
+
+        <div class="banner-list">
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideListChecks [size]="18"></svg>
+            </span>
+            <span>Create and organize daily tasks</span>
+          </div>
+
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideCalendarCheck [size]="18"></svg>
+            </span>
+            <span>Track pending and completed work</span>
+          </div>
+
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideTarget [size]="18"></svg>
+            </span>
+            <span>Stay focused on top priorities</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,124 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-form-section">
+      <div class="form-container">
+        <div class="brand-logo">
+          <svg lucideCheckCheck [size]="24"></svg>
+        </div>
+
+        <div class="auth-header">
+          <h2>Create account</h2>
+          <p>Please enter your details to get started.</p>
+        </div>
+
+        <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSignup()">
+          <div class="input-group-wrap">
+            <div class="input-box">
+              <input type="text" formControlName="name" placeholder="Full name" />
+              <span class="input-icon">
+                <svg lucideUser [size]="17"></svg>
+              </span>
+            </div>
+            @if (signupForm.get('name')?.touched && signupForm.get('name')?.invalid) {
+              <p class="field-error">
+                @if (signupForm.get('name')?.errors?.['required']) {
+                  Full name is required.
+                } @else {
+                  Name must be at least 2 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="input-group-wrap">
+            <div class="input-box">
+              <input type="email" formControlName="email" placeholder="Email" />
+              <span class="input-icon">
+                <svg lucideMail [size]="17"></svg>
+              </span>
+            </div>
+            @if (signupForm.get('email')?.touched && signupForm.get('email')?.invalid) {
+              <p class="field-error">
+                @if (signupForm.get('email')?.errors?.['required']) {
+                  Email is required.
+                } @else {
+                  Please enter a valid email address.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="input-group-wrap">
+            <div class="input-box">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Password"
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                @if (showPassword()) {
+                  <svg lucideEyeOff [size]="17"></svg>
+                } @else {
+                  <svg lucideEye [size]="17"></svg>
+                }
+              </button>
+            </div>
+            @if (signupForm.get('password')?.touched && signupForm.get('password')?.invalid) {
+              <p class="field-error">
+                @if (signupForm.get('password')?.errors?.['required']) {
+                  Password is required.
+                } @else {
+                  Password must be at least 6 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Signing up...' : 'Sign up' }}
+          </button>
+        </form>
+
+        <p class="switch-link">
+          Already have an account? <a [routerLink]="['/auth/login']">Login</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-banner">
+      <div class="banner-content">
+        <span class="banner-tag">MY TASKS</span>
+        <h3>Start organizing. Make every day count.</h3>
+        <p>Create your account to manage daily tasks, track progress, and stay productive.</p>
+
+        <div class="banner-list">
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideListChecks [size]="18"></svg>
+            </span>
+            <span>Keep all your tasks in one place</span>
+          </div>
+
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideCalendarCheck [size]="18"></svg>
+            </span>
+            <span>Plan your day and never miss deadlines</span>
+          </div>
+
+          <div class="banner-item">
+            <span class="banner-icon">
+              <svg lucideTarget [size]="18"></svg>
+            </span>
+            <span>Focus on priorities and achieve goals</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

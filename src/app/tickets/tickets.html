@@ -1,0 +1,337 @@
+<div class="board-page">
+  <header class="board-header">
+    <div class="header-top">
+      <div class="title-row">
+        <h1>My Tasks Board</h1>
+        <span class="project-pill">• {{ sortedTickets().length }} Tasks</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg lucideSearch [size]="16" class="search-icon"></svg>
+          <input
+            type="text"
+            [formControl]="searchControl"
+            placeholder="Search tasks or assignee..."
+          />
+        </div>
+
+        <button type="button" class="add-primary-btn" (click)="openAddSheet('Todo')">
+          <svg lucidePlus [size]="16"></svg>
+          <span>Add Task</span>
+        </button>
+
+        <button type="button" class="signout-btn" (click)="onSignOut()">
+          <svg lucideLogOut [size]="15"></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="view-tabs">
+        <button
+          type="button"
+          [class.active]="activeView() === 'column'"
+          (click)="setView('column')"
+        >
+          <svg lucideColumns3 [size]="16"></svg>
+          <span>Column View</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView() === 'grid'"
+          (click)="setView('grid')"
+        >
+          <svg lucideLayoutGrid [size]="16"></svg>
+          <span>Grid View</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView() === 'list'"
+          (click)="setView('list')"
+        >
+          <svg lucideList [size]="16"></svg>
+          <span>List View</span>
+        </button>
+      </div>
+
+      <div class="filter-actions">
+        <ng-select
+          class="filter-select"
+          [items]="priorityFilterOptions"
+          [ngModel]="priorityFilter()"
+          (ngModelChange)="onPriorityChange($event)"
+          [clearable]="false"
+          [searchable]="false"
+          placeholder="Priority"
+        ></ng-select>
+
+        <ng-select
+          class="filter-select sort-select"
+          [items]="sortOptions"
+          bindLabel="label"
+          bindValue="value"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+          [clearable]="false"
+          [searchable]="false"
+          placeholder="Sort by"
+        ></ng-select>
+      </div>
+    </div>
+  </header>
+
+  <main class="board-content">
+    @if (activeView() === 'column') {
+      <div class="columns-grid" cdkDropListGroup>
+        <section class="board-column">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="dot dot-todo"></span>
+              <h2>Todo</h2>
+            </div>
+            <span class="count-pill">{{ todoTickets().length }} Total</span>
+          </div>
+
+          <button type="button" class="column-add-btn btn-todo" (click)="openAddSheet('Todo')">
+            <svg lucidePlus [size]="16"></svg>
+            <span>Add New Task</span>
+          </button>
+
+          <div
+            class="cards-stack"
+            cdkDropList
+            [cdkDropListData]="todoTickets()"
+            (cdkDropListDropped)="onDrop($event, 'Todo')"
+          >
+            @for (ticket of todoTickets(); track ticket.id) {
+              <article class="ticket-card" cdkDrag [cdkDragData]="ticket" (click)="openEditSheet(ticket)">
+                <div class="card-top">
+                  <span class="priority-badge" [class]="getPriorityClass(ticket.priority)">
+                    {{ ticket.priority }}
+                  </span>
+                  <div class="card-actions">
+                    <button type="button" (click)="openEditSheet(ticket); $event.stopPropagation()" aria-label="Edit">
+                      <svg lucidePencil [size]="14"></svg>
+                    </button>
+                    <button type="button" class="delete-btn" (click)="deleteTicket(ticket.id, $event)" aria-label="Delete">
+                      <svg lucideTrash2 [size]="14"></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <h3>{{ ticket.title }}</h3>
+
+                <div class="card-footer">
+                  <div class="avatars">
+                    <span class="avatar">{{ getInitials(ticket.assignee) }}</span>
+                    <span class="assignee-name">{{ ticket.assignee }}</span>
+                  </div>
+                  <span class="comments">
+                    <svg lucideCalendar [size]="13"></svg>
+                    {{ formatDate(ticket.due_date) }}
+                  </span>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-col">No tasks in Todo</p>
+            }
+          </div>
+        </section>
+
+        <section class="board-column">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="dot dot-progress"></span>
+              <h2>In Progress</h2>
+            </div>
+            <span class="count-pill">{{ inProgressTickets().length }} Total</span>
+          </div>
+
+          <button type="button" class="column-add-btn btn-progress" (click)="openAddSheet('In Progress')">
+            <svg lucidePlus [size]="16"></svg>
+            <span>Add New Task</span>
+          </button>
+
+          <div
+            class="cards-stack"
+            cdkDropList
+            [cdkDropListData]="inProgressTickets()"
+            (cdkDropListDropped)="onDrop($event, 'In Progress')"
+          >
+            @for (ticket of inProgressTickets(); track ticket.id) {
+              <article class="ticket-card" cdkDrag [cdkDragData]="ticket" (click)="openEditSheet(ticket)">
+                <div class="card-top">
+                  <span class="priority-badge" [class]="getPriorityClass(ticket.priority)">
+                    {{ ticket.priority }}
+                  </span>
+                  <div class="card-actions">
+                    <button type="button" (click)="openEditSheet(ticket); $event.stopPropagation()" aria-label="Edit">
+                      <svg lucidePencil [size]="14"></svg>
+                    </button>
+                    <button type="button" class="delete-btn" (click)="deleteTicket(ticket.id, $event)" aria-label="Delete">
+                      <svg lucideTrash2 [size]="14"></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <h3>{{ ticket.title }}</h3>
+
+                <div class="card-footer">
+                  <div class="avatars">
+                    <span class="avatar">{{ getInitials(ticket.assignee) }}</span>
+                    <span class="assignee-name">{{ ticket.assignee }}</span>
+                  </div>
+                  <span class="comments">
+                    <svg lucideCalendar [size]="13"></svg>
+                    {{ formatDate(ticket.due_date) }}
+                  </span>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-col">No tasks in Progress</p>
+            }
+          </div>
+        </section>
+
+        <section class="board-column">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="dot dot-completed"></span>
+              <h2>Done</h2>
+            </div>
+            <span class="count-pill">{{ doneTickets().length }} Total</span>
+          </div>
+
+          <button type="button" class="column-add-btn btn-completed" (click)="openAddSheet('Done')">
+            <svg lucidePlus [size]="16"></svg>
+            <span>Add New Task</span>
+          </button>
+
+          <div
+            class="cards-stack"
+            cdkDropList
+            [cdkDropListData]="doneTickets()"
+            (cdkDropListDropped)="onDrop($event, 'Done')"
+          >
+            @for (ticket of doneTickets(); track ticket.id) {
+              <article class="ticket-card" cdkDrag [cdkDragData]="ticket" (click)="openEditSheet(ticket)">
+                <div class="card-top">
+                  <span class="priority-badge" [class]="getPriorityClass(ticket.priority)">
+                    {{ ticket.priority }}
+                  </span>
+                  <div class="card-actions">
+                    <button type="button" (click)="openEditSheet(ticket); $event.stopPropagation()" aria-label="Edit">
+                      <svg lucidePencil [size]="14"></svg>
+                    </button>
+                    <button type="button" class="delete-btn" (click)="deleteTicket(ticket.id, $event)" aria-label="Delete">
+                      <svg lucideTrash2 [size]="14"></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <h3>{{ ticket.title }}</h3>
+
+                <div class="card-footer">
+                  <div class="avatars">
+                    <span class="avatar">{{ getInitials(ticket.assignee) }}</span>
+                    <span class="assignee-name">{{ ticket.assignee }}</span>
+                  </div>
+                  <span class="comments">
+                    <svg lucideCalendar [size]="13"></svg>
+                    {{ formatDate(ticket.due_date) }}
+                  </span>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-col">No tasks in Done</p>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (activeView() === 'grid') {
+      <div class="tickets-grid">
+        @for (ticket of sortedTickets(); track ticket.id) {
+          <article class="ticket-card" (click)="openEditSheet(ticket)">
+            <div class="card-top">
+              <span class="priority-badge" [class]="getPriorityClass(ticket.priority)">
+                {{ ticket.priority }}
+              </span>
+              <span class="status-tag">{{ ticket.status }}</span>
+            </div>
+
+            <h3>{{ ticket.title }}</h3>
+
+            <div class="card-footer">
+              <div class="avatars">
+                <span class="avatar">{{ getInitials(ticket.assignee) }}</span>
+                <span class="assignee-name">{{ ticket.assignee }}</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" (click)="openEditSheet(ticket); $event.stopPropagation()" aria-label="Edit">
+                  <svg lucidePencil [size]="14"></svg>
+                </button>
+                <button type="button" class="delete-btn" (click)="deleteTicket(ticket.id, $event)" aria-label="Delete">
+                  <svg lucideTrash2 [size]="14"></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-col">No tasks match your search.</p>
+        }
+      </div>
+    }
+
+    @if (activeView() === 'list') {
+      <div class="tickets-list">
+        @for (ticket of sortedTickets(); track ticket.id) {
+          <div class="list-row" (click)="openEditSheet(ticket)">
+            <div class="list-main">
+              <span class="priority-badge" [class]="getPriorityClass(ticket.priority)">
+                {{ ticket.priority }}
+              </span>
+              <div>
+                <h3>{{ ticket.title }}</h3>
+                <p class="ticket-desc">Assignee: {{ ticket.assignee }}</p>
+              </div>
+            </div>
+
+            <div class="list-meta">
+              <span class="status-tag">{{ ticket.status }}</span>
+              <span class="comments">
+                <svg lucideCalendar [size]="13"></svg>
+                {{ ticket.due_date }}
+              </span>
+              <div class="card-actions">
+                <button type="button" (click)="openEditSheet(ticket); $event.stopPropagation()" aria-label="Edit">
+                  <svg lucidePencil [size]="14"></svg>
+                </button>
+                <button type="button" class="delete-btn" (click)="deleteTicket(ticket.id, $event)" aria-label="Delete">
+                  <svg lucideTrash2 [size]="14"></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-col">No tasks match your search.</p>
+        }
+      </div>
+    }
+  </main>
+
+  <app-ticket-bottom-sheet
+    [isOpen]="isSheetOpen()"
+    [mode]="sheetMode()"
+    [ticket]="selectedTicket()"
+    [defaultStatus]="defaultStatus()"
+    [assignees]="assignees()"
+    (closeSheet)="closeSheet()"
+    (saveTicket)="handleSaveTicket($event)"
+  ></app-ticket-bottom-sheet>
+</div>

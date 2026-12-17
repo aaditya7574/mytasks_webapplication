@@ -1,0 +1,130 @@
+@if (isOpen()) {
+  <div class="sheet-backdrop" (click)="onClose()">
+    <div class="bottom-sheet" (click)="$event.stopPropagation()">
+      <div class="sheet-handle"></div>
+
+      <div class="sheet-header">
+        <div>
+          <h3>{{ mode() === 'edit' ? 'Edit Task' : 'Add New Task' }}</h3>
+          <p>{{ mode() === 'edit' ? 'Update task details below.' : 'Fill in the details to create a task.' }}</p>
+        </div>
+        <button type="button" class="close-btn" (click)="onClose()" aria-label="Close">
+          <svg lucideX [size]="18"></svg>
+        </button>
+      </div>
+
+      <form class="sheet-form" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="ticketTitle" class="form-label">Title</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <svg lucideFileText [size]="16"></svg>
+            </span>
+            <input
+              id="ticketTitle"
+              type="text"
+              class="form-control"
+              name="title"
+              [(ngModel)]="title"
+              placeholder="e.g. Update user profile page"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="ticketAssignee" class="form-label">Assignee</label>
+            <ng-select
+              labelForId="ticketAssignee"
+              name="assignee_id"
+              [items]="assignees()"
+              bindLabel="name"
+              bindValue="id"
+              [(ngModel)]="assignee_id"
+              [clearable]="false"
+              placeholder="Select assignee"
+            ></ng-select>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="ticketDueDate" class="form-label">Due Date</label>
+            <div class="input-group">
+              <button
+                type="button"
+                class="input-group-text"
+                (click)="picker.open()"
+                aria-label="Open calendar"
+              >
+                <svg lucideCalendar [size]="16"></svg>
+              </button>
+              <input
+                id="ticketDueDate"
+                type="text"
+                class="form-control"
+                [matDatepicker]="picker"
+                name="dueDateObj"
+                [(ngModel)]="dueDateObj"
+                placeholder="Choose a date"
+                (click)="picker.open()"
+                required
+              />
+            </div>
+            <mat-datepicker #picker></mat-datepicker>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="ticketStatus" class="form-label">Status</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <svg lucideListChecks [size]="16"></svg>
+              </span>
+              <select
+                id="ticketStatus"
+                class="form-select"
+                name="status"
+                [(ngModel)]="status"
+              >
+                @for (option of statusOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="ticketPriority" class="form-label">Priority</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <svg lucideFlag [size]="16"></svg>
+              </span>
+              <select
+                id="ticketPriority"
+                class="form-select"
+                name="priority"
+                [(ngModel)]="priority"
+              >
+                @for (option of priorityOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="button" class="cancel-btn" (click)="onClose()">Cancel</button>
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="!title.trim() || !assignee_id || !dueDateObj"
+          >
+            {{ mode() === 'edit' ? 'Save Changes' : 'Create Task' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
